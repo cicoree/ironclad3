@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ironclad 3 — Daily High-Stakes Accountability</title>
+
+  <!-- iPhone / iOS Home Screen Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ironclad 3" />
+  <meta name="theme-color" content="#0C0C0E" />
+
+  <!-- Custom App Icon for iPhone Home Screen & Browser Tab (Inline SVG) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230C0C0E'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='%23E63926' stroke-width='6'/%3E%3Ctext x='90' y='108' font-family='system-ui,-apple-system,sans-serif' font-weight='900' font-size='64' fill='%23F6F5F0' text-anchor='middle' letter-spacing='-3'%3E3/3%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C0C0E'/%3E%3Ctext x='32' y='41' font-family='system-ui,sans-serif' font-weight='900' font-size='24' fill='%23E63926' text-anchor='middle'%3E3/3%3C/text%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            ink: '#0C0C0E',
+            charcoal: '#141418',
+            slateline: '#26262E',
+            paper: '#F6F5F0',
+            vermilion: '#E63926',
+            amberalert: '#F59E0B',
+            emeraldseal: '#10B981',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      background-color: #0C0C0E;
+      color: #F6F5F0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.8s ease;
+      padding-bottom: var(--sab);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    header.ios-safe-top {
+      padding-top: calc(0.85rem + var(--sat));
+    }
+
+    body.urgency-amber {
+      background-color: #141009;
+    }
+
+    body.urgency-crimson {
+      background-color: #160909;
+    }
+
+    .swiss-border {
+      border: 1px solid #26262E;
+    }
+
+    .urgency-amber .swiss-border {
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .urgency-crimson .swiss-border {
+      border-color: rgba(230, 57, 38, 0.45);
+    }
+
+    /* Tactile custom checkbox */
+    .oath-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border: 2px solid #F6F5F0;
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+
+    .oath-checkbox:hover:not(:disabled) {
+      background: rgba(246, 245, 240, 0.1);
+      transform: scale(1.04);
+    }
+
+    .oath-checkbox:checked {
+      background: #10B981;
+      border-color: #10B981;
+    }
+
+    .oath-checkbox:checked::after {
+      content: '';
+      width: 8px;
+      height: 14px;
+      border: solid #0C0C0E;
+      border-width: 0 3px 3px 0;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+
+    @keyframes stampDrop {
+      0% { opacity: 0; transform: scale(2.4) rotate(-14deg); }
+      70% { opacity: 1; transform: scale(0.95) rotate(-6deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+    }
+
+    .stamp-badge {
+      animation: stampDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(230, 57, 38, 0.4); }
+      50% { border-color: rgba(230, 57, 38, 1); }
+    }
+
+    .crimson-pulse {
+      animation: pulseBorder 2s infinite;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-panel {
+      animation: modalFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0C0C0E;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #26262E;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-vermilion selection:text-white">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Top Navigation & Status Header -->
+  <header class="ios-safe-top w-full border-b border-slateline bg-ink/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-paper text-ink font-mono font-extrabold text-base flex items-center justify-center tracking-tighter select-none">
+          3/3
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold tracking-tight text-base sm:text-xl uppercase">Ironclad 3</h1>
+            <span id="urgency-pill" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slateline text-paper/80 tracking-wider">
+              STANDBY
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-paper/50 font-mono" id="header-date">LOADING DATE...</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Monthly Report Trigger -->
+      <div class="flex items-center gap-2">
+        <nav class="flex bg-charcoal p-1 rounded-lg swiss-border" role="tablist">
+          <button id="tab-today" onclick="switchTab('today')" class="px-2.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors bg-paper text-ink cursor-pointer">
+            Today
+          </button>
+          <button id="tab-ledger" onclick="switchTab('ledger')" class="px-2.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors text-paper/70 hover:text-paper flex items-center gap-1.5 cursor-pointer">
+            <span>Ledger</span>
+            <span id="ledger-count-badge" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-slateline text-paper/90">0</span>
+          </button>
+        </nav>
+
+        <!-- Monthly Report Pop-Up Trigger -->
+        <button type="button" onclick="openMonthlyModal()"
+          class="px-3 py-2 rounded-lg bg-charcoal hover:bg-slateline swiss-border text-xs font-mono font-bold text-emeraldseal flex items-center gap-1.5 transition-colors cursor-pointer"
+          title="Open Monthly Accomplishment Report">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden sm:inline">Monthly Report</span>
+          <span id="header-month-ratio" class="bg-emeraldseal/15 px-1.5 py-0.5 rounded text-[11px]">0/30</span>
+        </button>
+
+        <!-- Streak Pill -->
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-lg bg-charcoal swiss-border font-mono text-xs" title="Consecutive Kept Oaths">
+          <span class="text-emeraldseal font-bold">STREAK</span>
+          <span id="header-streak" class="font-extrabold text-paper">0d</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="sound-toggle" onclick="toggleSound()" class="p-2 rounded-lg bg-charcoal swiss-border text-paper/70 hover:text-paper transition-colors cursor-pointer" title="Toggle Tactile Sound Effects" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden text-vermilion" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ==================== VIEW 1: TODAY'S OATH ==================== -->
+    <section id="view-today" class="space-y-8">
+
+      <!-- STAGE A: MORNING LOCK-IN FLOW -->
+      <div id="stage-setup" class="space-y-7">
+        <!-- Editorial Header -->
+        <div class="border-b border-slateline pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-vermilion font-bold mb-2">Morning Binding Contract</p>
+            <h2 class="text-3xl sm:text-4xl font-black tracking-tight leading-none">
+              Three Non-Negotiables.<br class="hidden sm:inline" /> Zero Excuses.
+            </h2>
+          </div>
+          <p class="text-sm text-paper/65 max-w-md leading-relaxed">
+            Define the exact 3 outcomes that make today a victory. Once signed, tasks are locked until cutoff. Miss even one, and your penalty triggers.
+          </p>
+        </div>
+
+        <!-- Step 1: The 3 Priorities -->
+        <div class="bg-charcoal rounded-xl swiss-border p-5 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-paper/60 font-bold">01 // Declare Your 3 Big Daily Goals</h3>
+            <span class="font-mono text-xs text-paper/40">DIFFERENT EACH DAY</span>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex items-center gap-3 sm:gap-4">
+              <span class="font-mono font-extrabold text-lg sm:text-xl text-paper/40 w-7">01</span>
+              <input id="input-task-1" type="text" maxlength="120" placeholder="e.g., Ship production landing page & verify checkout flow"
+                class="w-full bg-ink border border-slateline focus:border-paper rounded-lg px-4 py-3.5 text-base font-medium text-paper placeholder-paper/30 outline-none transition-colors" />
+            </div>
+            <div class="flex items-center gap-3 sm:gap-4">
+              <span class="font-mono font-extrabold text-lg sm:text-xl text-paper/40 w-7">02</span>
+              <input id="input-task-2" type="text" maxlength="120" placeholder="e.g., Complete 45-minute strength session + 5km run"
+                class="w-full bg-ink border border-slateline focus:border-paper rounded-lg px-4 py-3.5 text-base font-medium text-paper placeholder-paper/30 outline-none transition-colors" />
+            </div>
+            <div class="flex items-center gap-3 sm:gap-4">
+              <span class="font-mono font-extrabold text-lg sm:text-xl text-paper/40 w-7">03</span>
+              <input id="input-task-3" type="text" maxlength="120" placeholder="e.g., Clear inbox to zero & send 3 client follow-ups"
+                class="w-full bg-ink border border-slateline focus:border-paper rounded-lg px-4 py-3.5 text-base font-medium text-paper placeholder-paper/30 outline-none transition-colors" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1B: Recurring Daily Non-Negotiable Habits -->
+        <div class="bg-charcoal rounded-xl swiss-border p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-mono text-xs uppercase tracking-widest text-emeraldseal font-bold">01B // Daily Non-Negotiable Habits</h3>
+              <p class="text-xs text-paper/55 mt-1">Recurring baseline checked off every day alongside your 3 big goals.</p>
+            </div>
+            <button type="button" onclick="toggleHabitEditor()"
+              class="px-3 py-1.5 rounded-lg bg-ink swiss-border hover:border-paper font-mono text-xs text-paper/80 hover:text-paper transition-colors cursor-pointer">
+              <span id="btn-edit-habits-label">Edit Habits</span>
+            </button>
+          </div>
+
+          <!-- Read-only Preview of Today's Recurring Habits -->
+          <div id="setup-habits-preview" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+          <!-- Collapsible Habit Editor Drawer -->
+          <div id="habit-editor-drawer" class="hidden bg-ink rounded-xl border border-slateline p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs uppercase text-paper/60 font-bold">Customize Recurring Daily Habits</span>
+              <button type="button" onclick="resetDefaultHabits()" class="font-mono text-[11px] text-paper/50 hover:text-paper underline cursor-pointer">
+                Reset to Original 5
+              </button>
+            </div>
+            <div id="habit-editor-list" class="space-y-2"></div>
+            <div class="flex items-center gap-2 pt-1">
+              <input id="new-habit-input" type="text" maxlength="80" placeholder="Add new recurring habit..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addRecurringHabit();}"
+                class="flex-1 bg-charcoal border border-slateline focus:border-paper rounded-lg px-3 py-2 text-sm text-paper placeholder-paper/30 outline-none" />
+              <button type="button" onclick="addRecurringHabit()"
+                class="px-4 py-2 rounded-lg bg-paper text-ink font-mono text-xs font-extrabold uppercase cursor-pointer">
+                + Add
+              </button>
+            </div>
+          </div>
+
+          <!-- Strict Mode Enforcement Toggle -->
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-ink/80 border border-slateline cursor-pointer select-none">
+            <input id="strict-habits-toggle" type="checkbox" checked onchange="toggleStrictHabitsMode(this.checked)" class="oath-checkbox mt-0.5" />
+            <div class="text-xs sm:text-sm">
+              <div class="font-bold text-paper">Strict Mode: Require all daily habits + all 3 priorities to keep oath</div>
+              <p class="text-xs text-paper/55 mt-0.5">When enabled, missing any daily habit or any of the 3 big goals triggers your penalty at cutoff.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Step 2: Select Real-Stakes Penalty -->
+        <div class="bg-charcoal rounded-xl swiss-border p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-vermilion font-bold">02 // Collateral & Penalty Stake</h3>
+            <span class="font-mono text-xs text-paper/50">ENFORCED AT CUTOFF</span>
+          </div>
+
+          <!-- Penalty Mode Selector Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="penalty-type-grid">
+            <button type="button" onclick="selectPenaltyType('financial')" data-ptype="financial"
+              class="penalty-card text-left p-4 rounded-xl border-2 border-paper bg-ink transition-all flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs uppercase font-bold text-vermilion">Stake 01</span>
+                <span class="text-lg">💸</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Financial Stake (€)</div>
+                <p class="text-xs text-paper/60 mt-1">Pre-load a €5+ Revolut, PayPal, Wise, or charity link.</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectPenaltyType('shame')" data-ptype="shame"
+              class="penalty-card text-left p-4 rounded-xl border border-slateline bg-ink/60 hover:border-paper/50 transition-all flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs uppercase font-bold text-paper/50">Stake 02</span>
+                <span class="text-lg">📢</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Public Shame Draft</div>
+                <p class="text-xs text-paper/60 mt-1">Pre-write a humiliating confession ready for 1-click publish.</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectPenaltyType('audit')" data-ptype="audit"
+              class="penalty-card text-left p-4 rounded-xl border border-slateline bg-ink/60 hover:border-paper/50 transition-all flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs uppercase font-bold text-paper/50">Stake 03</span>
+                <span class="text-lg">🔥</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Streak & Audit</div>
+                <p class="text-xs text-paper/60 mt-1">Destroy streak, get "Broken Oath" mark & write 50-word audit.</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectPenaltyType('custom')" data-ptype="custom"
+              class="penalty-card text-left p-4 rounded-xl border border-slateline bg-ink/60 hover:border-paper/50 transition-all flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs uppercase font-bold text-paper/50">Stake 04</span>
+                <span class="text-lg">⚡</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Physical / Custom</div>
+                <p class="text-xs text-paper/60 mt-1">50 burpees, cold shower, or no coffee tomorrow—must verify.</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- Dynamic Penalty Configuration Panels -->
+          <div class="bg-ink rounded-xl p-4 sm:p-5 border border-slateline">
+            <!-- Panel: Financial -->
+            <div id="config-financial" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-mono text-xs uppercase text-paper/60 mb-2">Penalty Amount (EUR €)</label>
+                  <div class="grid grid-cols-4 gap-2 mb-2">
+                    <button type="button" onclick="setAmount(5)" class="amt-btn py-2 rounded bg-paper text-ink border border-paper font-mono text-xs font-bold cursor-pointer">€5</button>
+                    <button type="button" onclick="setAmount(10)" class="amt-btn py-2 rounded bg-charcoal border border-slateline hover:border-paper font-mono text-xs font-bold cursor-pointer">€10</button>
+                    <button type="button" onclick="setAmount(25)" class="amt-btn py-2 rounded bg-charcoal border border-slateline hover:border-paper font-mono text-xs font-bold cursor-pointer">€25</button>
+                    <button type="button" onclick="setAmount(50)" class="amt-btn py-2 rounded bg-charcoal border border-slateline hover:border-paper font-mono text-xs font-bold cursor-pointer">€50</button>
+                  </div>
+                  <input id="fin-amount" type="number" min="1" max="10000" value="5"
+                    class="w-full bg-charcoal border border-slateline focus:border-paper rounded-lg px-3 py-2 font-mono text-base text-paper outline-none" />
+                </div>
+                <div class="space-y-2">
+                  <label class="block font-mono text-xs uppercase text-paper/60">Beneficiary / Anti-Charity</label>
+                  <select id="fin-recipient-preset" onchange="handleRecipientPreset()"
+                    class="w-full bg-charcoal border border-slateline focus:border-paper rounded-lg px-3 py-2 text-sm text-paper outline-none">
+                    <option value="GiveDirectly (Cash Transfer to Stranger)">GiveDirectly (Cash to Stranger)</option>
+                    <option value="Friend's Coffee / Beer Fund">Friend's Coffee / Beer Fund</option>
+                    <option value="Anti-Charity: Rival Cause">Anti-Charity: Rival Cause</option>
+                    <option value="custom">Custom Recipient Name...</option>
+                  </select>
+                  <input id="fin-recipient-custom" type="text" placeholder="e.g., Markus (Revolut) or Red Cross"
+                    class="hidden w-full bg-charcoal border border-slateline focus:border-paper rounded-lg px-3 py-2 text-sm text-paper outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-mono text-xs uppercase text-paper/60 mb-1.5">
+                  Optional Direct Payment Link (Revolut.me / PayPal.me / Wise / Charity URL)
+                </label>
+                <input id="fin-payment-url" type="url" placeholder="https://revolut.me/yourfriend or https://www.givedirectly.org"
+                  class="w-full bg-charcoal border border-slateline focus:border-paper rounded-lg px-3 py-2 font-mono text-xs sm:text-sm text-paper placeholder-paper/30 outline-none" />
+              </div>
+            </div>
+
+            <!-- Panel: Public Shame -->
+            <div id="config-shame" class="hidden space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="font-mono text-xs uppercase text-paper/60">Pre-Committed Confession Post</label>
+                <span class="font-mono text-[11px] text-vermilion">LOCKED IN UNTIL MIDNIGHT</span>
+              </div>
+              <textarea id="shame-text" rows="3" maxlength="260"
+                class="w-full bg-charcoal border border-slateline focus:border-paper rounded-lg p-3 text-sm text-paper outline-none">I publicly committed to finishing 3 critical tasks today and failed to keep my word. Holding myself accountable—no excuses.</textarea>
+              <p class="text-xs text-paper/50">If you miss your cutoff, this exact text is queued for 1-click posting to X/Twitter, LinkedIn, or SMS.</p>
+            </div>
+
+            <!-- Panel: Streak & Audit -->
+            <div id="config-audit" class="hidden space-y-2">
+              <div class="flex items-start gap-3">
+                <div class="p-2 rounded bg-vermilion/15 text-vermilion font-mono text-xs font-bold shrink-0">ZERO MERCY</div>
+                <div class="text-sm text-paper/80 space-y-1">
+                  <p class="font-semibold text-paper">Reputation Destruction Protocol</p>
+                  <p class="text-xs text-paper/60 leading-relaxed">
+                    Failing any task resets your active streak to <span class="text-vermilion font-mono font-bold">0</span>, permanently stamps today as <span class="text-vermilion font-mono font-bold">BROKEN OATH</span> on your Monthly Heatmap, and locks tomorrow's planner until you write a mandatory 50-word root-cause failure audit.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Custom Consequence -->
+            <div id="config-custom" class="hidden space-y-3">
+              <label class="block font-mono text-xs uppercase text-paper/60">Define Real-World Consequence</label>
+              <div class="flex flex-wrap gap-2 mb-2">
+                <button type="button" onclick="setCustomPenalty('50 strict burpees before touching my phone tomorrow')" class="text-xs px-2.5 py-1.5 rounded bg-charcoal border border-slateline hover:border-paper text-paper/80 cursor-pointer">50 Burpees</button>
+                <button type="button" onclick="setCustomPenalty('No coffee or caffeine for 24 hours tomorrow')" class="text-xs px-2.5 py-1.5 rounded bg-charcoal border border-slateline hover:border-paper text-paper/80 cursor-pointer">No Coffee Tomorrow</button>
+                <button type="button" onclick="setCustomPenalty('3-minute ice-cold shower first thing in the morning')" class="text-xs px-2.5 py-1.5 rounded bg-charcoal border border-slateline hover:border-paper text-paper/80 cursor-pointer">3-Min Cold Shower</button>
+              </div>
+              <input id="custom-penalty-input" type="text" maxlength="140" value="50 strict burpees before touching my phone tomorrow"
+                class="w-full bg-charcoal border border-slateline focus:border-paper rounded-lg px-3 py-2.5 text-sm text-paper outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Cutoff Time & Signature Lock -->
+        <div class="bg-charcoal rounded-xl swiss-border p-5 sm:p-7 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6">
+          <div class="space-y-1.5">
+            <label for="cutoff-select" class="block font-mono text-xs uppercase tracking-widest text-paper/60 font-bold">
+              03 // End-of-Day Cutoff Deadline
+            </label>
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="cutoff-select" class="bg-ink border border-slateline focus:border-paper rounded-lg px-3.5 py-2.5 font-mono text-sm text-paper outline-none">
+                <option value="23:59">11:59 PM (Default Midnight)</option>
+                <option value="22:00">10:00 PM (Wind Down)</option>
+                <option value="21:00">9:00 PM (Strict Evening)</option>
+                <option value="18:00">6:00 PM (End of Workday)</option>
+              </select>
+              <span class="text-xs text-paper/50 font-mono">Local device clock</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="lockInOath()"
+          <div class="mt-6 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Meter 1: Big Priorities -->
+              <div class="bg-ink/80 border border-slateline rounded-xl p-3.5 space-y-1.5">
+                <div class="flex justify-between font-mono text-xs">
+                  <span class="text-paper/60">DAILY PRIORITIES</span>
+                  <span id="meter-priorities-text" class="font-extrabold text-paper">0 / 3</span>
+                </div>
+                <div class="w-full h-2 bg-charcoal rounded-full overflow-hidden">
+                  <div id="meter-priorities-bar" class="h-full bg-paper transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <!-- Meter 2: Daily Habits -->
+              <div class="bg-ink/80 border border-slateline rounded-xl p-3.5 space-y-1.5">
+                <div class="flex justify-between font-mono text-xs">
+                  <span class="text-paper/60">DAILY HABITS</span>
+                  <span id="meter-habits-text" class="font-extrabold text-emeraldseal">0 / 5</span>
+                </div>
+                <div class="w-full h-2 bg-charcoal rounded-full overflow-hidden">
+                  <div id="meter-habits-bar" class="h-full bg-emeraldseal transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Day Elapsed Pressure Bar -->
+            <div class="space-y-1.5 pt-1">
+              <div class="flex justify-between font-mono text-[11px] text-paper/50">
+                <span>DAY ELAPSED PRESSURE</span>
+                <span id="pressure-percent-text">0%</span>
+              </div>
+              <div class="w-full h-2 bg-ink rounded-full overflow-hidden border border-slateline">
+                <div id="pressure-bar" class="h-full bg-paper transition-all duration-500" style="width: 15%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Locked Priorities Checklist -->
+        <div class="bg-charcoal rounded-2xl swiss-border p-5 sm:p-7 space-y-4">
+          <div class="flex items-center justify-between border-b border-slateline pb-3">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-paper/70 font-bold">
+              3 Big Daily Priorities (Immutable Until Cutoff)
+            </h3>
+            <span id="completion-fraction" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-ink text-paper">
+              0 / 3 DONE
+            </span>
+          </div>
+
+          <div id="active-tasks-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Active Daily Non-Negotiable Habits Checklist -->
+        <div class="bg-charcoal rounded-2xl swiss-border p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slateline pb-3">
+            <div>
+              <h3 class="font-mono text-xs uppercase tracking-widest text-emeraldseal font-bold">
+                Daily Non-Negotiable Habits
+              </h3>
+              <p id="active-habits-rule-note" class="text-[11px] font-mono text-paper/50 mt-0.5">
+                STRICT MODE ACTIVE — REQUIRED TO KEEP OATH
+              </p>
+            </div>
+            <span id="habits-completion-fraction" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-ink text-emeraldseal">
+              0 / 5 DONE
+            </span>
+          </div>
+
+          <div id="active-habits-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Simulation / Testing Toolbar -->
+        <div class="rounded-xl border border-dashed border-slateline bg-ink/50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="text-xs text-paper/55 font-mono">
+            <span class="text-paper/80 font-bold">[TEST & DEMO CONTROLS]</span> Preview outcomes anytime:
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="simulateDeadlineMissed()"
+              class="px-3 py-1.5 rounded-lg bg-vermilion/15 hover:bg-vermilion/25 border border-vermilion/50 text-vermilion font-mono text-xs font-bold transition-colors cursor-pointer">
+              Simulate Midnight (Test Failure)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE C: VICTORY / KEPT OATH CELEBRATION -->
+      <div id="stage-victory" class="hidden bg-charcoal rounded-2xl border-2 border-emeraldseal p-6 sm:p-10 text-center space-y-6 relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emeraldseal/15 text-emeraldseal font-mono text-xs font-extrabold uppercase tracking-widest">
+          <span>✓ OATH HONORED • 3/3 COMPLETE</span>
+        </div>
+
+        <div class="space-y-2 max-w-xl mx-auto">
+          <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-paper">
+            Ironclad Discipline.
+          </h2>
+          <p class="text-sm sm:text-base text-paper/70">
+            All three non-negotiables were executed before the deadline. Your collateral is safe and today is stamped green on your monthly record.
+          </p>
+        </div>
+
+        <!-- Victory Stamp & Summary -->
+        <div class="max-w-lg mx-auto bg-ink rounded-xl swiss-border p-5 text-left space-y-3 relative">
+          <div class="stamp-badge absolute -top-3 -right-2 border-2 border-emeraldseal text-emeraldseal font-mono font-black text-xs px-3 py-1 rounded uppercase tracking-widest bg-ink">
+            KEPT
+          </div>
+          <div class="font-mono text-xs text-paper/50">EXECUTED PRIORITIES</div>
+          <ul id="victory-task-list" class="space-y-2 text-sm font-medium text-paper/90"></ul>
+          <div id="victory-habits-summary" class="pt-2 border-t border-slateline/70 font-mono text-xs text-emeraldseal"></div>
+          <div class="pt-2 border-t border-slateline flex items-center justify-between font-mono text-xs">
+            <span class="text-paper/60">PENALTY AVOIDED:</span>
+            <span id="victory-penalty-avoided" class="text-emeraldseal font-bold">€5 Stake</span>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button type="button" onclick="openMonthlyModal()"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emeraldseal hover:bg-emerald-400 text-ink font-extrabold text-sm uppercase tracking-wider transition-colors cursor-pointer">
+            View Monthly Streak Report
+          </button>
+          <button type="button" onclick="prepareNextDay()"
+            class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-ink swiss-border hover:border-paper text-paper font-semibold text-sm transition-colors cursor-pointer">
+            Plan Next Day's 3 →
+          </button>
+        </div>
+      </div>
+
+      <!-- STAGE D: PENALTY ENFORCEMENT SCREEN -->
+      <div id="stage-penalty" class="hidden bg-charcoal rounded-2xl border-2 border-vermilion p-6 sm:p-9 space-y-6 shadow-2xl shadow-vermilion/10">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-vermilion/30 pb-5">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-vermilion text-white font-mono text-xs font-extrabold uppercase tracking-widest">
+              DEADLINE MISSED — CONTRACT BREACHED
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-paper pt-2">
+              Penalty Enforcement Required
+            </h2>
+            <p class="text-sm text-paper/70">
+              You failed to complete all 3 priorities before your cutoff. Execute your penalty and confirm below to unlock tomorrow's planner.
+            </p>
+          </div>
+          <div class="stamp-badge border-2 border-vermilion text-vermilion font-mono font-black text-sm px-3.5 py-1.5 rounded uppercase tracking-widest">
+            BROKEN OATH
+          </div>
+        </div>
+
+        <!-- Failed Tasks Breakdown -->
+        <div class="bg-ink rounded-xl p-4 sm:p-5 border border-slateline space-y-3">
+          <div class="font-mono text-xs uppercase text-paper/50 font-bold">Oath Breakdown</div>
+          <ul id="penalty-tasks-breakdown" class="space-y-2 text-sm"></ul>
+        </div>
+
+        <!-- Specific Penalty Execution Module -->
+        <div id="penalty-execution-box" class="bg-vermilion/10 border border-vermilion/40 rounded-xl p-5 sm:p-6 space-y-4"></div>
+
+        <!-- Mandatory Sign-off Action -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slateline">
+          <p class="text-xs text-paper/50 font-mono">
+            This breach is permanently recorded on your Monthly Calendar & Ledger.
+          </p>
+          <button id="btn-confirm-penalty" type="button" onclick="finalizePenaltyExecution()"
+            class="w-full sm:w-auto px-7 py-4 rounded-xl bg-vermilion hover:bg-red-600 text-white font-extrabold text-sm uppercase tracking-wider transition-all cursor-pointer">
+            Confirm Penalty Executed & Unlock Next Day
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Bottom Utility Strip for Demo Data -->
+      <div class="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-paper/45">
+        <span>All data stored locally on this device.</span>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="seedSampleMonthData()" class="hover:text-paper underline underline-offset-4 cursor-pointer">
+            Seed Sample Month Data
+          </button>
+          <span>•</span>
+          <button type="button" onclick="openMonthlyModal()" class="text-emeraldseal/90 hover:text-emeraldseal underline underline-offset-4 cursor-pointer">
+            Open Monthly Pop-Up
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 2: PERMANENT LEDGER ==================== -->
+    <section id="view-ledger" class="hidden space-y-8">
+      <div class="border-b border-slateline pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-paper/50 font-bold mb-1">Immutable Record</p>
+          <h2 class="text-3xl font-black tracking-tight">Accountability Ledger</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openMonthlyModal()" class="px-3.5 py-2 rounded-lg bg-emeraldseal text-ink font-mono text-xs font-extrabold hover:bg-emerald-400 transition-colors cursor-pointer">
+            Monthly Heatmap Pop-Up
+          </button>
+          <button type="button" onclick="seedSampleMonthData()" class="px-3 py-2 rounded-lg bg-charcoal swiss-border hover:border-paper/50 font-mono text-xs text-paper/75 hover:text-paper transition-colors cursor-pointer">
+            + Seed Sample Month
+          </button>
+          <button type="button" onclick="clearSampleData()" class="px-3 py-2 rounded-lg bg-charcoal swiss-border hover:border-vermilion/60 font-mono text-xs text-vermilion/80 hover:text-vermilion transition-colors cursor-pointer">
+            Clear Sample Data
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Stats Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-charcoal rounded-xl swiss-border p-4 sm:p-5">
+          <div class="font-mono text-xs text-paper/50 uppercase">Active Streak</div>
+          <div id="stat-streak" class="font-mono text-2xl sm:text-3xl font-extrabold text-emeraldseal mt-1">0 Days</div>
+        </div>
+        <div class="bg-charcoal rounded-xl swiss-border p-4 sm:p-5">
+          <div class="font-mono text-xs text-paper/50 uppercase">Best Streak</div>
+          <div id="stat-best-streak" class="font-mono text-2xl sm:text-3xl font-extrabold text-paper mt-1">0 Days</div>
+        </div>
+        <div class="bg-charcoal rounded-xl swiss-border p-4 sm:p-5">
+          <div class="font-mono text-xs text-paper/50 uppercase">All-Time Kept</div>
+          <div id="stat-kept" class="font-mono text-2xl sm:text-3xl font-extrabold text-paper mt-1">0</div>
+        </div>
+        <div class="bg-charcoal rounded-xl swiss-border p-4 sm:p-5">
+          <div class="font-mono text-xs text-paper/50 uppercase">Penalties Triggered</div>
+          <div id="stat-broken" class="font-mono text-2xl sm:text-3xl font-extrabold text-vermilion mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Ledger Entries List -->
+      <div id="ledger-list" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MONTHLY STREAK & ACCOMPLISHMENT POP-UP MODAL ==================== -->
+  <div id="monthly-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="monthly-modal-title">
+    <div class="modal-panel bg-charcoal border border-slateline rounded-2xl max-w-2xl w-full p-5 sm:p-7 space-y-6 shadow-2xl my-auto">
+
+      <!-- Modal Header + Month Switcher -->
+      <div class="flex items-start justify-between gap-4 border-b border-slateline pb-4">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-emeraldseal font-bold">
+            Monthly Accountability Report
+          </span>
+          <div class="flex items-center gap-3 mt-1.5">
+            <button type="button" onclick="changeReportMonth(-1)" class="w-8 h-8 rounded-lg bg-ink swiss-border hover:border-paper flex items-center justify-center font-mono text-sm cursor-pointer" aria-label="Previous Month">
+              &lt;
+            </button>
+            <h2 id="monthly-modal-title" class="text-xl sm:text-2xl font-black tracking-tight min-w-[175px] text-center">
+              November 2026
+            </h2>
+            <button type="button" onclick="changeReportMonth(1)" class="w-8 h-8 rounded-lg bg-ink swiss-border hover:border-paper flex items-center justify-center font-mono text-sm cursor-pointer" aria-label="Next Month">
+              &gt;
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="closeMonthlyModal()" class="p-2 rounded-lg bg-ink swiss-border text-paper/70 hover:text-paper cursor-pointer" aria-label="Close Monthly Report">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Hero Accomplishment Headline -->
+      <div class="bg-ink rounded-xl border border-slateline p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="font-mono text-xs uppercase text-paper/50">DAYS SWORN & ACCOMPLISHED</div>
+          <div id="modal-hero-stat" class="text-2xl sm:text-3xl font-black tracking-tight text-paper mt-1">
+            0 / 30 Days Accomplished (0%)
+          </div>
+          <p id="modal-hero-sub" class="text-xs text-paper/60 mt-1">
+            Every green tile represents a day all 3 non-negotiables were completed.
+          </p>
+        </div>
+        <div class="shrink-0 flex items-center gap-2">
+          <div id="modal-grade-badge" class="px-4 py-2.5 rounded-xl bg-emeraldseal/15 border border-emeraldseal/40 text-emeraldseal font-mono font-black text-lg text-center">
+            0%
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary KPI Pills -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <div class="bg-ink rounded-xl p-3.5 border border-slateline">
+          <div class="font-mono text-[10px] sm:text-xs text-paper/50 uppercase">Big Goals</div>
+          <div id="modal-tasks-stat" class="font-mono text-base sm:text-lg font-extrabold text-paper mt-1">0 / 0</div>
+        </div>
+        <div class="bg-ink rounded-xl p-3.5 border border-slateline">
+          <div class="font-mono text-[10px] sm:text-xs text-paper/50 uppercase">Habit Rate</div>
+          <div id="modal-habits-rate-stat" class="font-mono text-base sm:text-lg font-extrabold text-emeraldseal mt-1">0%</div>
+        </div>
+        <div class="bg-ink rounded-xl p-3.5 border border-slateline">
+          <div class="font-mono text-[10px] sm:text-xs text-paper/50 uppercase">Month Streak</div>
+          <div id="modal-streak-stat" class="font-mono text-base sm:text-lg font-extrabold text-paper mt-1">0d</div>
+        </div>
+        <div class="bg-ink rounded-xl p-3.5 border border-slateline">
+          <div class="font-mono text-[10px] sm:text-xs text-paper/50 uppercase">Penalties</div>
+          <div id="modal-penalties-stat" class="font-mono text-base sm:text-lg font-extrabold text-vermilion mt-1">0 Paid</div>
+        </div>
+      </div>
+
+      <!-- Per-Habit Consistency Breakdown -->
+      <div class="bg-ink rounded-xl p-4 border border-slateline space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs uppercase text-paper/60 font-bold">Recurring Habit Consistency</span>
+          <span id="modal-habits-total-fraction" class="font-mono text-[11px] text-emeraldseal">0 / 0 checks</span>
+        </div>
+        <div id="modal-habit-bars" class="space-y-2"></div>
+      </div>
+
+      <!-- Calendar Heatmap Grid -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs uppercase text-paper/60 font-bold">Daily Execution Heatmap</span>
+          <div class="flex items-center gap-3 font-mono text-[10px] text-paper/60">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emeraldseal inline-block"></i> 3/3 Kept</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amberalert inline-block"></i> Active</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-vermilion inline-block"></i> Broken</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-ink border border-slateline inline-block"></i> Unlogged</span>
+          </div>
+        </div>
+
+        <!-- Weekday Headers -->
+        <div class="grid grid-cols-7 gap-1.5 text-center font-mono text-[10px] text-paper/40 uppercase">
+          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+        </div>
+
+        <!-- Heatmap Cells -->
+        <div id="monthly-heatmap-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+
+        <!-- Selected Day Inspector Box -->
+        <div id="heatmap-day-inspector" class="bg-ink rounded-xl p-3.5 border border-slateline text-xs space-y-1.5">
+          <div class="font-mono text-paper/50">Tap or hover any day tile above to inspect its 3 sworn tasks.</div>
+        </div>
+      </div>
+
+      <!-- Backup Export / Import & Demo Controls -->
+      <div class="pt-4 border-t border-slateline flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportBackupJSON()" class="px-3 py-2 rounded-lg bg-ink swiss-border hover:border-paper font-mono text-xs text-paper/85 cursor-pointer">
+            Export JSON Backup
+          </button>
+          <label class="px-3 py-2 rounded-lg bg-ink swiss-border hover:border-paper font-mono text-xs text-paper/85 cursor-pointer">
+            Import Backup
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="seedSampleMonthData()" class="px-3 py-2 rounded-lg bg-emeraldseal/15 hover:bg-emeraldseal/25 text-emeraldseal font-mono text-xs font-bold cursor-pointer">
+            Seed Sample Month
+          </button>
+          <button type="button" onclick="closeMonthlyModal()" class="px-4 py-2 rounded-lg bg-paper text-ink font-bold text-xs uppercase cursor-pointer">
+            Done
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-slateline py-5 px-4 sm:px-6 text-center font-mono text-xs text-paper/40">
+    const STORAGE_KEY = 'ironclad3_pwa_state_v3';
+
+    const DEFAULT_HABITS = [
+      'Drink 2L of water',
+      'Pray 30 minutes',
+      'Call my dad',
+      'Write 500 words',
+      'Read paper for 30 minutes'
+    ];
+
+    let appState = {
+      soundEnabled: true,
+      streak: 0,
+      bestStreak: 0,
+      selectedPenaltyType: 'financial',
+      strictHabitsMode: true,
+      recurringHabits: [...DEFAULT_HABITS],
+      lastAutoPopupMonth: null,
+      currentContract: null,
+      ledger: []
+    };
+
+    let timerInterval = null;
+    let audioCtx = null;
+    let reportYear = new Date().getFullYear();
+    let reportMonth = new Date().getMonth(); // 0-11
+
+    // ==================== WEB AUDIO API SYNTHESIZER ====================
+    function playTone(type) {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'lock') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.18);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === 'check') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'victory') {
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.07);
+            g.gain.setValueAtTime(0.14, now + idx * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.45);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.07);
+            o.stop(now + idx * 0.07 + 0.46);
+          });
+        } else if (type === 'penalty') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.linearRampToValueAtTime(72, now + 0.35);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      updateSoundIcon();
+      if (appState.soundEnabled) playTone('check');
+      showToast(appState.soundEnabled ? 'Sound effects enabled' : 'Sound effects muted', 'neutral');
+    }
+
+    function updateSoundIcon() {
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !appState.soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', appState.soundEnabled);
+    }
+
+    // ==================== TOAST NOTIFICATIONS ====================
+    function showToast(message, variant = 'neutral') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        neutral: 'bg-charcoal border-paper/40 text-paper',
+        danger: 'bg-vermilion border-white/30 text-white',
+        success: 'bg-emeraldseal border-ink/20 text-ink font-bold'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-0 opacity-100 ${colors[variant] || colors.neutral}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // ==================== PERSISTENCE ====================
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+    }
+
+    // ==================== DATE & ISO KEY HELPERS ====================
+    function getLocalIsoDate(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(dateObj = new Date()) {
+      return dateObj.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function computeCutoffTimestamp(hhmm) {
+      const [hours, minutes] = hhmm.split(':').map(Number);
+      const target = new Date();
+      target.setHours(hours, minutes, 59, 999);
+      if (target.getTime() <= Date.now()) {
+        target.setDate(target.getDate() + 1);
+      }
+      return target.getTime();
+    }
+
+    function formatTime12h(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 || 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    // ==================== SETUP FORM INTERACTIONS ====================
+    function selectPenaltyType(type) {
+      appState.selectedPenaltyType = type;
+      playTone('check');
+
+      document.querySelectorAll('.penalty-card').forEach(card => {
+        const isSelected = card.dataset.ptype === type;
+        card.className = isSelected
+          ? 'penalty-card text-left p-4 rounded-xl border-2 border-paper bg-ink transition-all flex flex-col justify-between gap-3 cursor-pointer'
+          : 'penalty-card text-left p-4 rounded-xl border border-slateline bg-ink/60 hover:border-paper/50 transition-all flex flex-col justify-between gap-3 cursor-pointer';
+        const label = card.querySelector('span.font-mono');
+        if (label) {
+          label.className = isSelected
+            ? 'font-mono text-xs uppercase font-bold text-vermilion'
+            : 'font-mono text-xs uppercase font-bold text-paper/50';
+        }
+      });
+
+      ['financial', 'shame', 'audit', 'custom'].forEach(panel => {
+        document.getElementById(`config-${panel}`).classList.toggle('hidden', panel !== type);
+      });
+    }
+
+    function setAmount(val) {
+      document.getElementById('fin-amount').value = val;
+      playTone('check');
+      document.querySelectorAll('.amt-btn').forEach(btn => {
+        const matches = btn.textContent === `€${val}`;
+        btn.className = matches
+          ? 'amt-btn py-2 rounded bg-paper text-ink border border-paper font-mono text-xs font-bold cursor-pointer'
+          : 'amt-btn py-2 rounded bg-charcoal border border-slateline hover:border-paper font-mono text-xs font-bold cursor-pointer';
+      });
+    }
+
+    function handleRecipientPreset() {
+      const preset = document.getElementById('fin-recipient-preset').value;
+      const customInput = document.getElementById('fin-recipient-custom');
+      customInput.classList.toggle('hidden', preset !== 'custom');
+    }
+
+    function setCustomPenalty(text) {
+      document.getElementById('custom-penalty-input').value = text;
+      playTone('check');
+    }
+
+    function getPenaltySummaryText(penalty) {
+      if (penalty.type === 'financial') {
+        return `€${penalty.amount} → ${penalty.recipient}`;
+      } else if (penalty.type === 'shame') {
+        return `Public Shame Post ("${penalty.shameText.slice(0, 42)}...")`;
+      } else if (penalty.type === 'audit') {
+        return `Streak Reset + 50-Word Failure Audit`;
+      } else {
+        return `Custom: ${penalty.customText}`;
+      }
+    }
+
+    // ==================== LOCK IN OATH ====================
+    function lockInOath() {
+      const t1 = document.getElementById('input-task-1').value.trim();
+      const t2 = document.getElementById('input-task-2').value.trim();
+      const t3 = document.getElementById('input-task-3').value.trim();
+
+      if (!t1 || !t2 || !t3) {
+        playTone('penalty');
+        showToast('Declare all 3 non-negotiable priorities before signing.', 'danger');
+        return;
+      }
+
+      if (appState.strictHabitsMode && appState.recurringHabits.length === 0) {
+        playTone('penalty');
+        showToast('Add at least one daily habit or disable Strict Mode.', 'danger');
+        return;
+      }
+
+      const pType = appState.selectedPenaltyType;
+      const amount = Math.max(1, Number(document.getElementById('fin-amount').value) || 5);
+      const preset = document.getElementById('fin-recipient-preset').value;
+      const customRecip = document.getElementById('fin-recipient-custom').value.trim();
+      const recipient = preset === 'custom' ? (customRecip || 'Designated Accountability Partner') : preset;
+      const paymentUrl = document.getElementById('fin-payment-url').value.trim();
+      const shameText = document.getElementById('shame-text').value.trim() ||
+        'I failed to complete my 3 daily priorities today. Holding myself accountable.';
+      const customText = document.getElementById('custom-penalty-input').value.trim() ||
+        '50 strict burpees before touching my phone tomorrow';
+
+      if (pType === 'shame' && shameText.length < 15) {
+        playTone('penalty');
+        showToast('Write a confession post of at least 15 characters.', 'danger');
+        return;
+      }
+
+      const cutoffTime = document.getElementById('cutoff-select').value;
+      const cutoffTimestamp = computeCutoffTimestamp(cutoffTime);
+      const now = new Date();
+
+      appState.currentContract = {
+        id: 'oath_' + Date.now(),
+        isoDate: getLocalIsoDate(now),
+        dateStr: formatDisplayDate(now),
+        createdAt: Date.now(),
+        cutoffTime,
+        cutoffTimestamp,
+        strictHabitsMode: appState.strictHabitsMode,
+        status: 'active',
+        tasks: [
+          { id: 1, text: t1, done: false },
+          { id: 2, text: t2, done: false },
+          { id: 3, text: t3, done: false }
+        ],
+        habits: appState.recurringHabits.map((hText, i) => ({
+          id: i + 1,
+          text: hText,
+          done: false
+        })),
+        penalty: {
+          type: pType,
+          amount,
+          recipient,
+          paymentUrl,
+          shameText,
+          customText
+        }
+      };
+
+      playTone('lock');
+      saveState();
+      renderApp();
+      showToast('Oath locked in. Tasks & habits are live until cutoff.', 'neutral');
+    }
+
+    // ==================== HABIT EDITOR & COMPLETION LOGIC ====================
+    function toggleHabitEditor() {
+      const drawer = document.getElementById('habit-editor-drawer');
+      const label = document.getElementById('btn-edit-habits-label');
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isHidden);
+      label.textContent = isHidden ? 'Close Editor' : 'Edit Habits';
+      playTone('check');
+      renderSetupHabits();
+    }
+
+    function toggleStrictHabitsMode(checked) {
+      appState.strictHabitsMode = checked;
+      saveState();
+      playTone('check');
+    }
+
+    function addRecurringHabit() {
+      const input = document.getElementById('new-habit-input');
+      const val = input.value.trim();
+      if (!val) return;
+      if (appState.recurringHabits.some(h => h.toLowerCase() === val.toLowerCase())) {
+        showToast('That habit is already in your daily list.', 'danger');
+        return;
+      }
+      appState.recurringHabits.push(val);
+      input.value = '';
+      saveState();
+      playTone('check');
+      renderSetupHabits();
+    }
+
+    function renameRecurringHabit(index, newValue) {
+      const trimmed = newValue.trim();
+      if (!trimmed) {
+        renderSetupHabits();
+        return;
+      }
+      appState.recurringHabits[index] = trimmed;
+      saveState();
+      renderSetupHabits();
+    }
+
+    function removeRecurringHabit(index) {
+      appState.recurringHabits.splice(index, 1);
+      saveState();
+      playTone('check');
+      renderSetupHabits();
+    }
+
+    function resetDefaultHabits() {
+      appState.recurringHabits = [...DEFAULT_HABITS];
+      saveState();
+      playTone('check');
+      renderSetupHabits();
+      showToast('Restored original 5 daily habits.', 'neutral');
+    }
+
+    function renderSetupHabits() {
+      const previewEl = document.getElementById('setup-habits-preview');
+      const editorListEl = document.getElementById('habit-editor-list');
+      const strictToggle = document.getElementById('strict-habits-toggle');
+      if (strictToggle) strictToggle.checked = appState.strictHabitsMode;
+
+      if (previewEl) {
+        if (appState.recurringHabits.length === 0) {
+          previewEl.innerHTML = `<div class="col-span-full text-xs font-mono text-paper/45 py-2">No recurring habits configured. Click "Edit Habits" to add items.</div>`;
+        } else {
+          previewEl.innerHTML = appState.recurringHabits.map((h, i) => `
+            <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-ink border border-slateline text-sm text-paper/90">
+              <span class="w-4 h-4 rounded border border-paper/40 inline-block shrink-0"></span>
+              <span class="truncate">${escapeHtml(h)}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      if (editorListEl) {
+        editorListEl.innerHTML = appState.recurringHabits.map((h, idx) => `
+          <div class="flex items-center gap-2">
+            <input type="text" value="${escapeHtml(h)}" onchange="renameRecurringHabit(${idx}, this.value)"
+              class="flex-1 bg-charcoal border border-slateline focus:border-paper rounded-lg px-3 py-1.5 text-xs sm:text-sm text-paper outline-none" />
+            <button type="button" onclick="removeRecurringHabit(${idx})"
+              class="px-2.5 py-1.5 rounded-lg bg-vermilion/15 hover:bg-vermilion/30 text-vermilion font-mono text-xs font-bold cursor-pointer" title="Remove habit">
+              ✕
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function checkContractCompletion(contract) {
+      const tasksDone = contract.tasks.every(t => t.done);
+      const habits = contract.habits || [];
+      const habitsDone = !contract.strictHabitsMode || habits.every(h => h.done);
+      return tasksDone && habitsDone;
+    }
+
+    // ==================== ACTIVE CONTRACT & COUNTDOWN ====================
+    function toggleTaskCompletion(taskId) {
+      const contract = appState.currentContract;
+      if (!contract || contract.status !== 'active') return;
+
+      const task = contract.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      task.done = !task.done;
+      playTone('check');
+      saveState();
+
+      if (checkContractCompletion(contract)) {
+        triggerVictory();
+      } else {
+        renderActiveStage();
+        updateHeaderMonthBadge();
+      }
+    }
+
+    function toggleHabitCompletion(habitId) {
+      const contract = appState.currentContract;
+      if (!contract || contract.status !== 'active' || !contract.habits) return;
+
+      const habit = contract.habits.find(h => h.id === habitId);
+      if (!habit) return;
+
+      habit.done = !habit.done;
+      playTone('check');
+      saveState();
+
+      if (checkContractCompletion(contract)) {
+        triggerVictory();
+      } else {
+        renderActiveStage();
+        updateHeaderMonthBadge();
+      }
+    }
+
+    function upsertLedgerEntry(entry) {
+      const idx = appState.ledger.findIndex(e => e.isoDate === entry.isoDate);
+      if (idx >= 0) {
+        appState.ledger[idx] = entry;
+      } else {
+        appState.ledger.unshift(entry);
+      }
+      appState.ledger.sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
+    }
+
+    function triggerVictory() {
+      const contract = appState.currentContract;
+      contract.status = 'victory';
+      appState.streak += 1;
+      if (appState.streak > appState.bestStreak) {
+        appState.bestStreak = appState.streak;
+      }
+
+      upsertLedgerEntry({
+        id: contract.id,
+        isoDate: contract.isoDate || getLocalIsoDate(),
+        dateStr: contract.dateStr,
+        outcome: 'KEPT',
+        tasks: JSON.parse(JSON.stringify(contract.tasks)),
+        habits: JSON.parse(JSON.stringify(contract.habits || [])),
+        penaltySummary: getPenaltySummaryText(contract.penalty),
+        notes: 'Oath honored prior to cutoff.'
+      });
+
+      playTone('victory');
+      saveState();
+      renderApp();
+      showToast('OATH HONORED! Streak & monthly tally updated.', 'success');
+    }
+
+    function simulateDeadlineMissed() {
+      const contract = appState.currentContract;
+      if (!contract || contract.status !== 'active') return;
+
+      if (checkContractCompletion(contract)) {
+        contract.tasks[2].done = false;
+      }
+
+      contract.status = 'penalty_pending';
+      playTone('penalty');
+      saveState();
+      renderApp();
+      showToast('Cutoff passed with incomplete priorities. Penalty enforced.', 'danger');
+    }
+
+    function startCountdownLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+
+      const tick = () => {
+        const contract = appState.currentContract;
+        if (!contract || contract.status !== 'active') {
+          document.body.classList.remove('urgency-amber', 'urgency-crimson');
+          return;
+        }
+
+        const now = Date.now();
+        const remainingMs = contract.cutoffTimestamp - now;
+
+        if (remainingMs <= 0) {
+          clearInterval(timerInterval);
+          contract.status = 'penalty_pending';
+          playTone('penalty');
+          saveState();
+          renderApp();
+          return;
+        }
+
+        const totalSec = Math.floor(remainingMs / 1000);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const formatted = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        const displayEl = document.getElementById('countdown-display');
+        if (displayEl) displayEl.textContent = formatted;
+
+        const totalWindow = Math.max(1, contract.cutoffTimestamp - contract.createdAt);
+        const elapsedRatio = Math.min(1, Math.max(0, (now - contract.createdAt) / totalWindow));
+        const pct = Math.round(elapsedRatio * 100);
+
+        const barEl = document.getElementById('pressure-bar');
+        const pctTextEl = document.getElementById('pressure-percent-text');
+        const pillEl = document.getElementById('urgency-pill');
+        const pressureCard = document.getElementById('pressure-card');
+
+        if (barEl) barEl.style.width = `${Math.max(4, pct)}%`;
+        if (pctTextEl) pctTextEl.textContent = `${pct}% ELAPSED`;
+
+        const hoursLeft = remainingMs / (1000 * 60 * 60);
+        document.body.classList.remove('urgency-amber', 'urgency-crimson');
+        pressureCard.classList.remove('crimson-pulse');
+
+        if (hoursLeft <= 1.5) {
+          document.body.classList.add('urgency-crimson');
+          pressureCard.classList.add('crimson-pulse');
+          barEl.className = 'h-full bg-vermilion transition-all duration-500';
+          pillEl.textContent = 'CRITICAL';
+          pillEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vermilion text-white font-bold tracking-wider';
+        } else if (hoursLeft <= 4) {
+          document.body.classList.add('urgency-amber');
+          barEl.className = 'h-full bg-amberalert transition-all duration-500';
+          pillEl.textContent = 'URGENT';
+          pillEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amberalert text-ink font-bold tracking-wider';
+        } else {
+          barEl.className = 'h-full bg-paper transition-all duration-500';
+          pillEl.textContent = 'ACTIVE';
+          pillEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slateline text-paper/90 tracking-wider';
+        }
+      };
+
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    // ==================== PENALTY ENFORCEMENT SCREEN ====================
+    function renderPenaltyStage() {
+      const contract = appState.currentContract;
+      if (!contract) return;
+
+      const breakdownEl = document.getElementById('penalty-tasks-breakdown');
+      const taskItemsHtml = contract.tasks.map(t => `
+        <li class="flex items-center justify-between gap-3 py-1.5 border-b border-slateline/60">
+          <span class="${t.done ? 'line-through text-paper/45' : 'text-paper font-semibold'}">
+            [Priority] ${escapeHtml(t.text)}
+          </span>
+          <span class="font-mono text-xs px-2 py-0.5 rounded ${t.done ? 'bg-emeraldseal/15 text-emeraldseal' : 'bg-vermilion/20 text-vermilion font-bold'}">
+            ${t.done ? 'DONE' : 'FAILED'}
+          </span>
+        </li>
+      `).join('');
+
+      const habits = contract.habits || [];
+      const habitItemsHtml = habits.map(h => `
+        <li class="flex items-center justify-between gap-3 py-1.5 border-b border-slateline/60 last:border-0">
+          <span class="${h.done ? 'line-through text-paper/45' : (contract.strictHabitsMode ? 'text-paper font-semibold' : 'text-paper/65')}">
+            [Habit] ${escapeHtml(h.text)}
+          </span>
+          <span class="font-mono text-xs px-2 py-0.5 rounded ${
+            h.done
+              ? 'bg-emeraldseal/15 text-emeraldseal'
+              : (contract.strictHabitsMode ? 'bg-vermilion/20 text-vermilion font-bold' : 'bg-slateline text-paper/60')
+          }">
+            ${h.done ? 'DONE' : (contract.strictHabitsMode ? 'FAILED' : 'MISSED')}
+          </span>
+        </li>
+      `).join('');
+
+      breakdownEl.innerHTML = taskItemsHtml + habitItemsHtml;
+
+      const execBox = document.getElementById('penalty-execution-box');
+      const p = contract.penalty;
+
+      if (p.type === 'financial') {
+        const receiptCode = `IC3-${String(contract.createdAt).slice(-6)}`;
+        const hasValidUrl = p.paymentUrl && /^https?:\/\//i.test(p.paymentUrl);
+        execBox.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs uppercase font-bold text-vermilion">FINANCIAL COLLATERAL DUE</span>
+              <span class="font-mono text-xs text-paper/60">REF #${receiptCode}</span>
+            </div>
+            <div class="bg-ink rounded-lg p-4 border border-vermilion/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-mono text-paper/50">AMOUNT OWED</div>
+                <div class="text-3xl font-mono font-black text-vermilion">€${p.amount}.00 EUR</div>
+                <div class="text-sm text-paper/80 mt-1">Recipient: <span class="font-bold text-paper">${escapeHtml(p.recipient)}</span></div>
+              </div>
+              <div class="flex flex-col gap-2">
+                ${hasValidUrl ? `
+                  <a href="${escapeHtml(p.paymentUrl)}" target="_blank" rel="noopener noreferrer"
+                    class="px-4 py-2.5 rounded-lg bg-vermilion hover:bg-red-600 text-white font-mono text-xs font-extrabold uppercase text-center transition-colors">
+                    Open Payment Link (€${p.amount}) ↗
+                  </a>
+                ` : ''}
+                <button type="button" onclick="copyTextToClipboard('Ironclad 3 Penalty Payment: €${p.amount} owed to ${escapeAttr(p.recipient)} (Ref ${receiptCode})')"
+                  class="px-4 py-2 rounded-lg bg-charcoal hover:bg-slateline border border-paper/30 font-mono text-xs font-bold text-paper transition-colors cursor-pointer">
+                  Copy Payment Receipt
+                </button>
+              </div>
+            </div>
+            <label class="flex items-start gap-3 cursor-pointer select-none pt-1">
+              <input id="penalty-ack-check" type="checkbox" class="oath-checkbox mt-0.5" />
+              <span class="text-sm text-paper/90">
+                I swear on my honor that I have sent <strong>€${p.amount}</strong> to <strong>${escapeHtml(p.recipient)}</strong>.
+              </span>
+            </label>
+          </div>
+        `;
+      } else if (p.type === 'shame') {
+        const encodedTweet = encodeURIComponent(p.shameText);
+        execBox.innerHTML = `
+          <div class="space-y-4">
+            <div class="font-mono text-xs uppercase font-bold text-vermilion">PUBLIC ACCOUNTABILITY CONFESSION</div>
+            <div class="bg-ink rounded-lg p-4 border border-vermilion/30 text-sm text-paper italic">
+              "${escapeHtml(p.shameText)}"
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <a href="https://twitter.com/intent/tweet?text=${encodedTweet}" target="_blank" rel="noopener noreferrer"
+                class="px-4 py-2.5 rounded-lg bg-paper text-ink hover:bg-white font-mono text-xs font-extrabold uppercase tracking-wider transition-colors">
+                Post to X / Twitter ↗
+              </a>
+              <button type="button" onclick="copyTextToClipboard(${JSON.stringify(p.shameText)})"
+                class="px-4 py-2.5 rounded-lg bg-ink border border-paper/40 hover:border-paper font-mono text-xs font-bold text-paper transition-colors cursor-pointer">
+                Copy Text for LinkedIn / SMS
+              </button>
+            </div>
+            <label class="flex items-start gap-3 cursor-pointer select-none pt-1">
+              <input id="penalty-ack-check" type="checkbox" class="oath-checkbox mt-0.5" />
+              <span class="text-sm text-paper/90">
+                I confirm I have published or sent this accountability confession.
+              </span>
+            </label>
+          </div>
+        `;
+      } else if (p.type === 'audit') {
+        execBox.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs uppercase font-bold text-vermilion">MANDATORY FAILURE AUDIT (MIN 50 WORDS)</span>
+              <span id="audit-word-count" class="font-mono text-xs text-vermilion font-bold">0 / 50 words</span>
+            </div>
+            <p class="text-xs text-paper/70">
+              Your streak of <strong>${appState.streak} days</strong> will be reset to 0. Write an honest 50-word post-mortem explaining what derailed you.
+            </p>
+            <textarea id="audit-textarea" rows="4" oninput="updateAuditWordCount()" placeholder="Be brutally honest. Why did you fail to protect your 3 priorities today?"
+              class="w-full bg-ink border border-vermilion/50 focus:border-paper rounded-lg p-3 text-sm text-paper outline-none"></textarea>
+          </div>
+        `;
+      } else {
+        execBox.innerHTML = `
+          <div class="space-y-4">
+            <div class="font-mono text-xs uppercase font-bold text-vermilion">REAL-WORLD CONSEQUENCE EXECUTION</div>
+            <div class="bg-ink rounded-lg p-4 border border-vermilion/30">
+              <div class="text-xs font-mono text-paper/50 mb-1">REQUIRED ACTION</div>
+              <div class="text-lg font-extrabold text-paper">${escapeHtml(p.customText)}</div>
+            </div>
+            <label class="flex items-start gap-3 cursor-pointer select-none">
+              <input id="penalty-ack-check" type="checkbox" class="oath-checkbox mt-0.5" />
+              <span class="text-sm text-paper/90">
+                I confirm I have physically completed this consequence in full.
+              </span>
+            </label>
+          </div>
+        `;
+      }
+    }
+
+    function updateAuditWordCount() {
+      const text = document.getElementById('audit-textarea')?.value.trim() || '';
+      const words = text ? text.split(/\s+/).length : 0;
+      const counter = document.getElementById('audit-word-count');
+      if (counter) {
+        counter.textContent = `${words} / 50 words`;
+        counter.className = words >= 50
+          ? 'font-mono text-xs text-emeraldseal font-bold'
+          : 'font-mono text-xs text-vermilion font-bold';
+      }
+    }
+
+    function finalizePenaltyExecution() {
+      const contract = appState.currentContract;
+      if (!contract) return;
+
+      const p = contract.penalty;
+      let auditNotes = 'Penalty executed & signed off.';
+
+      if (p.type === 'audit') {
+        const text = document.getElementById('audit-textarea')?.value.trim() || '';
+        const words = text ? text.split(/\s+/).length : 0;
+        if (words < 50) {
+          playTone('penalty');
+          showToast(`Failure Audit requires at least 50 words (currently ${words}).`, 'danger');
+          return;
+        }
+        auditNotes = `Audit: "${text}"`;
+      } else {
+        const checked = document.getElementById('penalty-ack-check')?.checked;
+        if (!checked) {
+          playTone('penalty');
+          showToast('Check the verification box confirming you executed the penalty.', 'danger');
+          return;
+        }
+      }
+
+      appState.streak = 0;
+
+      upsertLedgerEntry({
+        id: contract.id,
+        isoDate: contract.isoDate || getLocalIsoDate(),
+        dateStr: contract.dateStr,
+        outcome: 'BROKEN',
+        tasks: JSON.parse(JSON.stringify(contract.tasks)),
+        habits: JSON.parse(JSON.stringify(contract.habits || [])),
+        penaltySummary: getPenaltySummaryText(contract.penalty),
+        notes: auditNotes
+      });
+
+      appState.currentContract = null;
+      playTone('lock');
+      saveState();
+      renderApp();
+      showToast('Penalty logged. Streak reset to 0.', 'neutral');
+    }
+
+    function prepareNextDay() {
+      appState.currentContract = null;
+      document.getElementById('input-task-1').value = '';
+      document.getElementById('input-task-2').value = '';
+      document.getElementById('input-task-3').value = '';
+      playTone('check');
+      saveState();
+      renderApp();
+    }
+
+    // ==================== MONTHLY REPORT POP-UP & HEATMAP ====================
+    function getMonthStats(year, month) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+
+      const mapByDay = {};
+      appState.ledger.forEach(entry => {
+        if (entry.isoDate && entry.isoDate.startsWith(prefix)) {
+          const dayNum = parseInt(entry.isoDate.slice(8, 10), 10);
+          mapByDay[dayNum] = entry;
+        }
+      });
+
+      // Also include today's active contract if it falls in this month and isn't in ledger yet
+      const active = appState.currentContract;
+      if (active && active.isoDate && active.isoDate.startsWith(prefix)) {
+        const dayNum = parseInt(active.isoDate.slice(8, 10), 10);
+        if (!mapByDay[dayNum]) {
+          mapByDay[dayNum] = {
+            isoDate: active.isoDate,
+            dateStr: active.dateStr,
+            outcome: active.status === 'victory' ? 'KEPT' : (active.status === 'penalty_pending' ? 'BROKEN' : 'ACTIVE'),
+            tasks: active.tasks,
+            habits: active.habits || [],
+            penaltySummary: getPenaltySummaryText(active.penalty),
+            notes: 'In progress today.'
+          };
+        }
+      }
+
+      let keptDays = 0;
+      let brokenDays = 0;
+      let loggedDays = 0;
+      let totalTasksDone = 0;
+      let totalTasksSworn = 0;
+      let totalHabitsDone = 0;
+      let totalHabitsSworn = 0;
+      let longestMonthStreak = 0;
+      let runningStreak = 0;
+      const habitCounts = {};
+
+      appState.recurringHabits.forEach(h => {
+        habitCounts[h] = { done: 0, total: 0 };
+      });
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const rec = mapByDay[d];
+        if (rec) {
+          loggedDays++;
+          const doneCount = rec.tasks.filter(t => t.done).length;
+          totalTasksDone += doneCount;
+          totalTasksSworn += rec.tasks.length;
+
+          const recHabits = rec.habits || [];
+          recHabits.forEach(h => {
+            totalHabitsSworn++;
+            if (!habitCounts[h.text]) habitCounts[h.text] = { done: 0, total: 0 };
+            habitCounts[h.text].total++;
+            if (h.done) {
+              totalHabitsDone++;
+              habitCounts[h.text].done++;
+            }
+          });
+
+          if (rec.outcome === 'KEPT') {
+            keptDays++;
+            runningStreak++;
+            if (runningStreak > longestMonthStreak) longestMonthStreak = runningStreak;
+          } else if (rec.outcome === 'BROKEN') {
+            brokenDays++;
+            runningStreak = 0;
+          }
+        } else {
+          runningStreak = 0;
+        }
+      }
+
+      const pctOfMonth = Math.round((keptDays / daysInMonth) * 100);
+      const habitRatePct = totalHabitsSworn > 0 ? Math.round((totalHabitsDone / totalHabitsSworn) * 100) : 0;
+      return {
+        daysInMonth,
+        mapByDay,
+        keptDays,
+        brokenDays,
+        loggedDays,
+        totalTasksDone,
+        totalTasksSworn,
+        totalHabitsDone,
+        totalHabitsSworn,
+        habitRatePct,
+        habitCounts,
+        longestMonthStreak,
+        pctOfMonth
+      };
+    }
+
+    function updateHeaderMonthBadge() {
+      const now = new Date();
+      const stats = getMonthStats(now.getFullYear(), now.getMonth());
+      const badge = document.getElementById('header-month-ratio');
+      if (badge) {
+        badge.textContent = `${stats.keptDays}/${stats.daysInMonth}`;
+      }
+    }
+
+    function openMonthlyModal() {
+      const now = new Date();
+      reportYear = now.getFullYear();
+      reportMonth = now.getMonth();
+      renderMonthlyModal();
+      const modal = document.getElementById('monthly-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      playTone('check');
+    }
+
+    function closeMonthlyModal() {
+      const modal = document.getElementById('monthly-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      playTone('check');
+    }
+
+    function changeReportMonth(delta) {
+      reportMonth += delta;
+      if (reportMonth < 0) {
+        reportMonth = 11;
+        reportYear -= 1;
+      } else if (reportMonth > 11) {
+        reportMonth = 0;
+        reportYear += 1;
+      }
+      playTone('check');
+      renderMonthlyModal();
+    }
+
+    function renderMonthlyModal() {
+      const monthLabel = new Date(reportYear, reportMonth, 1).toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric'
+      });
+      document.getElementById('monthly-modal-title').textContent = monthLabel;
+
+      const stats = getMonthStats(reportYear, reportMonth);
+
+      document.getElementById('modal-hero-stat').textContent =
+        `${stats.keptDays} / ${stats.daysInMonth} Days Accomplished (${stats.pctOfMonth}%)`;
+      document.getElementById('modal-grade-badge').textContent = `${stats.pctOfMonth}%`;
+      document.getElementById('modal-tasks-stat').textContent =
+        `${stats.totalTasksDone} / ${stats.totalTasksSworn}`;
+      document.getElementById('modal-habits-rate-stat').textContent = `${stats.habitRatePct}%`;
+      document.getElementById('modal-streak-stat').textContent = `${stats.longestMonthStreak}d`;
+      document.getElementById('modal-penalties-stat').textContent = `${stats.brokenDays} Paid`;
+      document.getElementById('modal-habits-total-fraction').textContent =
+        `${stats.totalHabitsDone} / ${stats.totalHabitsSworn} checks`;
+
+      // Render per-habit consistency bars
+      const habitBarsEl = document.getElementById('modal-habit-bars');
+      const habitNames = Object.keys(stats.habitCounts);
+      if (habitNames.length === 0) {
+        habitBarsEl.innerHTML = `<div class="text-xs font-mono text-paper/40">No habit history logged for this month yet.</div>`;
+      } else {
+        habitBarsEl.innerHTML = habitNames.map(name => {
+          const item = stats.habitCounts[name];
+          const pct = item.total > 0 ? Math.round((item.done / item.total) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-paper/85 truncate pr-2">${escapeHtml(name)}</span>
+                <span class="text-emeraldseal shrink-0">${item.done}/${item.total} days (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 bg-charcoal rounded-full overflow-hidden">
+                <div class="h-full bg-emeraldseal transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Monday-first Calendar Grid
+      const grid = document.getElementById('monthly-heatmap-grid');
+      const firstDayJs = new Date(reportYear, reportMonth, 1).getDay(); // 0=Sun..6=Sat
+      const startOffset = (firstDayJs + 6) % 7; // Convert to Mon=0..Sun=6
+      const todayIso = getLocalIsoDate();
+
+      let cellsHtml = '';
+      for (let i = 0; i < startOffset; i++) {
+        cellsHtml += `<div class="aspect-square rounded-lg bg-transparent"></div>`;
+      }
+
+      for (let day = 1; day <= stats.daysInMonth; day++) {
+        const rec = stats.mapByDay[day];
+        const iso = `${reportYear}-${String(reportMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isToday = iso === todayIso;
+
+        let tileClass = 'bg-ink border border-slateline text-paper/45 hover:border-paper/60';
+        if (rec) {
+          if (rec.outcome === 'KEPT') {
+            tileClass = 'bg-emeraldseal text-ink font-extrabold border border-emeraldseal shadow-sm';
+          } else if (rec.outcome === 'BROKEN') {
+            tileClass = 'bg-vermilion text-white font-extrabold border border-vermilion';
+          } else {
+            tileClass = 'bg-amberalert text-ink font-extrabold border border-amberalert';
+          }
+        }
+
+        if (isToday) {
+          tileClass += ' ring-2 ring-paper ring-offset-1 ring-offset-charcoal';
+        }
+
+        cellsHtml += `
+          <button type="button"
+            onclick="inspectHeatmapDay(${day})"
+            onmouseenter="inspectHeatmapDay(${day})"
+            class="aspect-square rounded-lg font-mono text-xs sm:text-sm flex items-center justify-center transition-transform active:scale-95 cursor-pointer ${tileClass}"
+            title="Day ${day}">
+            ${day}
+          </button>
+        `;
+      }
+
+      grid.innerHTML = cellsHtml;
+      document.getElementById('heatmap-day-inspector').innerHTML = `
+        <div class="font-mono text-paper/50">Tap or hover any day tile above to inspect its 3 sworn tasks.</div>
+      `;
+    }
+
+    function inspectHeatmapDay(day) {
+      const stats = getMonthStats(reportYear, reportMonth);
+      const rec = stats.mapByDay[day];
+      const inspector = document.getElementById('heatmap-day-inspector');
+      const dateTitle = new Date(reportYear, reportMonth, day).toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      });
+
+      if (!rec) {
+        inspector.innerHTML = `
+          <div class="flex items-center justify-between font-mono">
+            <span class="font-bold text-paper/70">${dateTitle}</span>
+            <span class="text-paper/40">NO OATH LOGGED</span>
+          </div>
+        `;
+        return;
+      }
+
+      const statusColor = rec.outcome === 'KEPT'
+        ? 'text-emeraldseal'
+        : (rec.outcome === 'BROKEN' ? 'text-vermilion' : 'text-amberalert');
+
+      const recHabits = rec.habits || [];
+
+      inspector.innerHTML = `
+        <div class="flex items-center justify-between font-mono border-b border-slateline pb-1.5 mb-2">
+          <span class="font-bold text-paper">${dateTitle}</span>
+          <span class="font-extrabold ${statusColor}">${rec.outcome} • ${escapeHtml(rec.penaltySummary)}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="font-mono text-[10px] uppercase text-paper/45 mb-1">3 Big Priorities</div>
+            <ul class="space-y-1 text-paper/85">
+              ${rec.tasks.map(t => `
+                <li class="flex items-center gap-2">
+                  <span class="font-mono font-bold ${t.done ? 'text-emeraldseal' : 'text-vermilion'}">${t.done ? '✓' : '✕'}</span>
+                  <span class="${t.done ? '' : 'line-through opacity-70'}">${escapeHtml(t.text)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] uppercase text-paper/45 mb-1">Daily Habits (${recHabits.filter(h => h.done).length}/${recHabits.length})</div>
+            <ul class="space-y-1 text-paper/85">
+              ${recHabits.length > 0 ? recHabits.map(h => `
+                <li class="flex items-center gap-2">
+                  <span class="font-mono font-bold ${h.done ? 'text-emeraldseal' : 'text-paper/40'}">${h.done ? '✓' : '○'}</span>
+                  <span class="${h.done ? '' : 'opacity-60'}">${escapeHtml(h.text)}</span>
+                </li>
+              `).join('') : '<li class="text-paper/40 font-mono text-[11px]">No habits tracked</li>'}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== BACKUP EXPORT / IMPORT & SAMPLE DATA ====================
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ironclad3-backup-${getLocalIsoDate()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      playTone('check');
+      showToast('JSON backup downloaded.', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.ledger)) {
+            appState = { ...appState, ...parsed };
+            saveState();
+            renderApp();
+            renderMonthlyModal();
+            playTone('victory');
+            showToast('Backup restored successfully.', 'success');
+          } else {
+            showToast('Invalid Ironclad 3 backup file.', 'danger');
+          }
+        } catch (err) {
+          showToast('Could not parse JSON file.', 'danger');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function seedSampleMonthData() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const yesterday = Math.max(1, now.getDate() - 1);
+
+      const sampleTasksPool = [
+        ['Ship core feature update before noon', '45-min strength training', 'Zero social media before 7 PM'],
+        ['Write 1,000 words of technical spec', 'Run 5km outdoors', 'Clear all client emails'],
+        ['Review weekly budget & invoices', 'Mobility & stretching session', 'Lights out by 10:30 PM'],
+        ['Record product demo walkthrough', 'Cook high-protein dinner', 'Read 30 pages non-fiction']
+      ];
+
+      // Remove existing sample entries first so re-seeding stays clean
+      appState.ledger = appState.ledger.filter(e => !e.isSample);
+
+      let streakCounter = 0;
+      for (let d = 1; d <= yesterday; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        // Skip if user already has a real entry on that date
+        if (appState.ledger.some(e => e.isoDate === iso)) continue;
+
+        // Realistic ~78% success pattern with occasional rest or broken days
+        if (d % 9 === 0) continue; // unlogged rest day
+        const isBroken = d % 6 === 0;
+        const pool = sampleTasksPool[d % sampleTasksPool.length];
+        const dateObj = new Date(y, m, d);
+
+        if (isBroken) {
+          streakCounter = 0;
+        } else {
+          streakCounter++;
+        }
+
+        appState.ledger.push({
+          id: `sample_${iso}`,
+          isoDate: iso,
+          dateStr: formatDisplayDate(dateObj),
+          isSample: true,
+          outcome: isBroken ? 'BROKEN' : 'KEPT',
+          tasks: [
+            { id: 1, text: pool[0], done: true },
+            { id: 2, text: pool[1], done: true },
+            { id: 3, text: pool[2], done: !isBroken }
+          ],
+          habits: appState.recurringHabits.map((hText, hIdx) => ({
+            id: hIdx + 1,
+            text: hText,
+            done: isBroken ? (hIdx !== 3) : true
+          })),
+          penaltySummary: '€5 → GiveDirectly (Cash Transfer to Stranger)',
+          notes: isBroken ? 'Sample breach: Missed evening goal & habit.' : 'Sample win: 3/3 priorities + all daily habits completed.'
+        });
+      }
+
+      appState.ledger.sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
+      appState.streak = streakCounter;
+      if (streakCounter > appState.bestStreak) appState.bestStreak = streakCounter;
+
+      playTone('victory');
+      saveState();
+      renderApp();
+      if (!document.getElementById('monthly-modal').classList.contains('hidden')) {
+        renderMonthlyModal();
+      }
+      showToast('Sample month history loaded into heatmap & ledger.', 'success');
+    }
+
+    function clearSampleData() {
+      appState.ledger = appState.ledger.filter(e => !e.isSample);
+      saveState();
+      renderApp();
+      playTone('check');
+      showToast('Sample data cleared.', 'neutral');
+    }
+
+    // ==================== RENDERING PIPELINE ====================
+    function renderActiveStage() {
+      const contract = appState.currentContract;
+      if (!contract) return;
+
+      const doneCount = contract.tasks.filter(t => t.done).length;
+      const habits = contract.habits || [];
+      const habitsDoneCount = habits.filter(h => h.done).length;
+      const remainingTasks = 3 - doneCount;
+      const remainingHabits = contract.strictHabitsMode ? (habits.length - habitsDoneCount) : 0;
+
+      document.getElementById('active-cutoff-text').textContent = formatTime12h(contract.cutoffTime);
+      document.getElementById('tasks-remaining-text').textContent =
+        `${remainingTasks} PRIORITIES & ${remainingHabits} REQUIRED HABITS LEFT`;
+      document.getElementById('completion-fraction').textContent = `${doneCount} / 3 DONE`;
+      document.getElementById('habits-completion-fraction').textContent = `${habitsDoneCount} / ${habits.length} DONE`;
+      document.getElementById('active-penalty-summary').textContent = getPenaltySummaryText(contract.penalty);
+
+      // Update Dual Progress Meters
+      document.getElementById('meter-priorities-text').textContent = `${doneCount} / 3`;
+      document.getElementById('meter-priorities-bar').style.width = `${Math.round((doneCount / 3) * 100)}%`;
+
+      document.getElementById('meter-habits-text').textContent = `${habitsDoneCount} / ${habits.length}`;
+      const habitPct = habits.length > 0 ? Math.round((habitsDoneCount / habits.length) * 100) : 100;
+      document.getElementById('meter-habits-bar').style.width = `${habitPct}%`;
+
+      document.getElementById('active-habits-rule-note').textContent = contract.strictHabitsMode
+        ? 'STRICT MODE ACTIVE — ALL HABITS REQUIRED TO KEEP OATH'
+        : 'TRACKING MODE — OPTIONAL HABITS (3 PRIORITIES REQUIRED)';
+
+      const listEl = document.getElementById('active-tasks-list');
+      listEl.innerHTML = contract.tasks.map((task, idx) => `
+        <div onclick="toggleTaskCompletion(${task.id})"
+          class="group flex items-center gap-4 p-4 sm:p-5 rounded-xl border transition-all cursor-pointer select-none ${
+            task.done
+              ? 'bg-ink/50 border-emeraldseal/40'
+              : 'bg-ink border-slateline hover:border-paper/60'
+          }">
+          <input type="checkbox" ${task.done ? 'checked' : ''}
+            onclick="event.stopPropagation(); toggleTaskCompletion(${task.id})"
+            class="oath-checkbox" aria-label="Mark priority ${idx + 1} complete" />
+          <div class="flex-1 min-w-0">
+            <div class="font-mono text-[11px] uppercase tracking-wider ${task.done ? 'text-emeraldseal' : 'text-paper/40'}">
+              Priority 0${idx + 1} ${task.done ? '• COMPLETED' : '• LOCKED'}
+            </div>
+            <div class="text-base sm:text-lg font-semibold mt-0.5 break-words ${
+              task.done ? 'line-through text-paper/45' : 'text-paper'
+            }">
+              ${escapeHtml(task.text)}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const habitsListEl = document.getElementById('active-habits-list');
+      habitsListEl.innerHTML = habits.map(habit => `
+        <div onclick="toggleHabitCompletion(${habit.id})"
+          class="flex items-center gap-3.5 p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
+            habit.done
+              ? 'bg-ink/50 border-emeraldseal/40'
+              : 'bg-ink border-slateline hover:border-paper/60'
+          }">
+          <input type="checkbox" ${habit.done ? 'checked' : ''}
+            onclick="event.stopPropagation(); toggleHabitCompletion(${habit.id})"
+            class="oath-checkbox" aria-label="Mark ${escapeHtml(habit.text)} complete" />
+          <span class="text-sm font-medium break-words ${
+            habit.done ? 'line-through text-paper/45' : 'text-paper'
+          }">
+            ${escapeHtml(habit.text)}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function renderVictoryStage() {
+      const contract = appState.currentContract;
+      if (!contract) return;
+
+      document.getElementById('victory-task-list').innerHTML = contract.tasks.map(t => `
+        <li class="flex items-center gap-2.5">
+          <span class="text-emeraldseal font-mono font-bold">✓</span>
+          <span>${escapeHtml(t.text)}</span>
+        </li>
+      `).join('');
+
+      const habits = contract.habits || [];
+      const doneHabits = habits.filter(h => h.done).length;
+      document.getElementById('victory-habits-summary').textContent =
+        `DAILY HABITS COMPLETED: ${doneHabits} / ${habits.length}`;
+
+      document.getElementById('victory-penalty-avoided').textContent = getPenaltySummaryText(contract.penalty);
+    }
+
+    function renderLedger() {
+      const listEl = document.getElementById('ledger-list');
+      const total = appState.ledger.length;
+      const kept = appState.ledger.filter(e => e.outcome === 'KEPT').length;
+      const broken = total - kept;
+
+      document.getElementById('stat-streak').textContent = `${appState.streak} ${appState.streak === 1 ? 'Day' : 'Days'}`;
+      document.getElementById('stat-best-streak').textContent = `${appState.bestStreak} ${appState.bestStreak === 1 ? 'Day' : 'Days'}`;
+      document.getElementById('stat-kept').textContent = kept;
+      document.getElementById('stat-broken').textContent = broken;
+      document.getElementById('ledger-count-badge').textContent = total;
+
+      if (total === 0) {
+        listEl.innerHTML = `
+          <div class="bg-charcoal rounded-xl swiss-border p-10 text-center space-y-2">
+            <div class="font-mono text-xs uppercase text-paper/40">NO RECORDS YET</div>
+            <p class="text-sm text-paper/65">Complete or breach your first daily contract to populate your permanent accountability ledger.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = appState.ledger.map(entry => {
+        const isKept = entry.outcome === 'KEPT';
+        const recHabits = entry.habits || [];
+        const habitsDone = recHabits.filter(h => h.done).length;
+        return `
+          <article class="bg-charcoal rounded-xl swiss-border p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slateline pb-3">
+              <div>
+                <div class="font-mono text-xs text-paper/50 flex items-center gap-2">
+                  <span>${escapeHtml(entry.dateStr)}</span>
+                  ${entry.isSample ? '<span class="px-1.5 py-0.2 rounded bg-slateline text-[10px]">SAMPLE</span>' : ''}
+                  ${recHabits.length > 0 ? `<span class="px-1.5 py-0.2 rounded bg-emeraldseal/15 text-emeraldseal text-[10px]">HABITS ${habitsDone}/${recHabits.length}</span>` : ''}
+                </div>
+                <div class="text-xs font-mono mt-1 ${isKept ? 'text-emeraldseal' : 'text-vermilion'}">
+                  STAKE: ${escapeHtml(entry.penaltySummary)}
+                </div>
+              </div>
+              <span class="font-mono text-xs font-black px-3 py-1 rounded uppercase tracking-widest border ${
+                isKept
+                  ? 'border-emeraldseal text-emeraldseal bg-emeraldseal/10'
+                  : 'border-vermilion text-vermilion bg-vermilion/10'
+              }">
+                ${isKept ? 'KEPT OATH' : 'BROKEN OATH'}
+              </span>
+            </div>
+
+            <ul class="space-y-1.5 text-sm">
+              ${entry.tasks.map(t => `
+                <li class="flex items-center gap-2.5 ${t.done ? 'text-paper/85' : 'text-vermilion'}">
+                  <span class="font-mono font-bold">${t.done ? '✓' : '✕'}</span>
+                  <span class="${t.done ? '' : 'line-through opacity-80'}">${escapeHtml(t.text)}</span>
+                </li>
+              `).join('')}
+            </ul>
+
+            ${recHabits.length > 0 ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${recHabits.map(h => `
+                  <span class="font-mono text-[11px] px-2 py-0.5 rounded border ${
+                    h.done
+                      ? 'border-emeraldseal/40 bg-emeraldseal/10 text-emeraldseal'
+                      : 'border-slateline bg-ink text-paper/45 line-through'
+                  }">
+                    ${h.done ? '✓' : '○'} ${escapeHtml(h.text)}
+                  </span>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${entry.notes ? `<p class="text-xs text-paper/55 font-mono bg-ink/70 p-3 rounded-lg border border-slateline">${escapeHtml(entry.notes)}</p>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderApp() {
+      document.getElementById('header-date').textContent = formatDisplayDate().toUpperCase();
+      document.getElementById('header-streak').textContent = `${appState.streak}d`;
+      updateSoundIcon();
+      updateHeaderMonthBadge();
+
+      const stageSetup = document.getElementById('stage-setup');
+      const stageActive = document.getElementById('stage-active');
+      const stageVictory = document.getElementById('stage-victory');
+      const stagePenalty = document.getElementById('stage-penalty');
+      const pillEl = document.getElementById('urgency-pill');
+
+      stageSetup.classList.add('hidden');
+      stageActive.classList.add('hidden');
+      stageVictory.classList.add('hidden');
+      stagePenalty.classList.add('hidden');
+
+      const contract = appState.currentContract;
+
+      if (!contract) {
+        document.body.classList.remove('urgency-amber', 'urgency-crimson');
+        pillEl.textContent = 'UNSIGNED';
+        pillEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slateline text-paper/80 tracking-wider';
+        stageSetup.classList.remove('hidden');
+        renderSetupHabits();
+        selectPenaltyType(appState.selectedPenaltyType);
+      } else if (contract.status === 'active') {
+        stageActive.classList.remove('hidden');
+        renderActiveStage();
+        startCountdownLoop();
+      } else if (contract.status === 'victory') {
+        document.body.classList.remove('urgency-amber', 'urgency-crimson');
+        pillEl.textContent = 'KEPT';
+        pillEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emeraldseal text-ink font-bold tracking-wider';
+        stageVictory.classList.remove('hidden');
+        renderVictoryStage();
+      } else if (contract.status === 'penalty_pending') {
+        document.body.classList.remove('urgency-amber');
+        document.body.classList.add('urgency-crimson');
+        pillEl.textContent = 'PENALTY DUE';
+        pillEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vermilion text-white font-bold tracking-wider';
+        stagePenalty.classList.remove('hidden');
+        renderPenaltyStage();
+      }
+
+      renderLedger();
+    }
+
+    // ==================== TAB NAVIGATION ====================
+    function switchTab(tab) {
+      playTone('check');
+      const isToday = tab === 'today';
+      document.getElementById('view-today').classList.toggle('hidden', !isToday);
+      document.getElementById('view-ledger').classList.toggle('hidden', isToday);
+
+      document.getElementById('tab-today').className = isToday
+        ? 'px-2.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors bg-paper text-ink cursor-pointer'
+        : 'px-2.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors text-paper/70 hover:text-paper cursor-pointer';
+
+      document.getElementById('tab-ledger').className = !isToday
+        ? 'px-2.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors bg-paper text-ink flex items-center gap-1.5 cursor-pointer'
+        : 'px-2.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors text-paper/70 hover:text-paper flex items-center gap-1.5 cursor-pointer';
+    }
+
+    // ==================== UTILITIES ====================
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        playTone('check');
+        showToast('Copied to clipboard.', 'success');
+      } catch (err) {
+        showToast('Unable to copy automatically.', 'danger');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'");
+    }
+
+    // Automatic end-of-month summary pop-up check (triggers on last day of month if not yet shown)
+    function checkAutoMonthEndPopup() {
+      const now = new Date();
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const monthKey = `${now.getFullYear()}-${now.getMonth() + 1}`;
+      if (now.getDate() === daysInMonth && appState.lastAutoPopupMonth !== monthKey && appState.ledger.length > 0) {
+        appState.lastAutoPopupMonth = monthKey;
+        saveState();
+        setTimeout(() => openMonthlyModal(), 600);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderApp();
+      checkAutoMonthEndPopup();
+    });
+  </script>
+</body>
+</html>
